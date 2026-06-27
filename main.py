@@ -1,0 +1,1 @@
+print("SonierOS build system ready.")
