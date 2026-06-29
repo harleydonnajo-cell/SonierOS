@@ -2,7 +2,7 @@ from pathlib import Path
 
 APP_NAME = "SonierOS"
 APP_EDITION = "Professional Edition"
-APP_VERSION = "v0.3.0"
+APP_VERSION = "v0.4.2"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"

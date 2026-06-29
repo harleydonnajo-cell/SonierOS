@@ -27,6 +27,7 @@ class Sidebar(ctk.CTkFrame):
 
         pages = [
             "Dashboard",
+            "Entities",
             "Accounting",
             "Assets",
             "Documents",
@@ -53,7 +54,7 @@ class Sidebar(ctk.CTkFrame):
 
         ctk.CTkLabel(
             self,
-            text="v0.3.0",
+            text="v0.4.2",
             font=("Segoe UI", 11),
             text_color="#6b7280",
         ).pack(side="bottom", anchor="w", padx=22, pady=18)

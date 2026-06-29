@@ -6,6 +6,7 @@ from ui.components.sidebar import Sidebar
 from ui.components.toolbar import Toolbar
 from ui.components.statusbar import StatusBar
 from ui.pages.dashboard import DashboardPage
+from ui.pages.entities import EntitiesPage
 from ui.pages.placeholder import PlaceholderPage
 from ui.pages.settings import SettingsPage
 from ui.pages.about import AboutPage
@@ -44,11 +45,12 @@ class SonierShell(ctk.CTk):
 
         self.pages = {
             "Dashboard": DashboardPage,
-            "Blockchain": PlaceholderPage,
+            "Entities": EntitiesPage,
+            "Accounting": PlaceholderPage,
             "Assets": PlaceholderPage,
             "Documents": PlaceholderPage,
             "Trusts": PlaceholderPage,
-            "Accounting": PlaceholderPage,
+            "Blockchain": PlaceholderPage,
             "Certificates": PlaceholderPage,
             "Settings": SettingsPage,
             "About": AboutPage,
@@ -97,7 +99,11 @@ class SonierShell(ctk.CTk):
             self.statusbar.set_status("Search cleared")
             return
 
-        self.statusbar.set_status(f"Search: {query}")
+        if self.current_page and hasattr(self.current_page, "apply_search"):
+            self.current_page.apply_search(query)
+            self.statusbar.set_status(f"Search applied: {query}")
+        else:
+            self.statusbar.set_status(f"Search: {query}")
 
     def change_theme(self, theme):
         apply_theme(theme)

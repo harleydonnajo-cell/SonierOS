@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from services.entity_service import EntityService
 from ui.pages.base import PageBase
 from ui.theme import COLORS
 
@@ -8,13 +9,14 @@ class DashboardPage(PageBase):
         super().__init__(
             master,
             title="Dashboard",
-            subtitle="SonierOS Professional Edition v0.3.0 foundation is active.",
+            subtitle="SonierOS Professional Edition v0.4.2 business foundation is active.",
         )
 
         self.app_state = app_state
         self.settings = settings
         self.database = database
         self.plugins = plugins
+        self.entity_service = EntityService(database)
         self.build()
 
     def build(self):
@@ -23,9 +25,11 @@ class DashboardPage(PageBase):
         card_row = ctk.CTkFrame(self, fg_color="transparent")
         card_row.pack(fill="x", padx=18)
 
-        self.make_card(card_row, "Database", self.app_state.database_status(), "SQLite initialized")
+        entity_count = self.entity_service.count_entities()
+
+        self.make_card(card_row, "Entities", str(entity_count), "Business records")
+        self.make_card(card_row, "Database", self.app_state.database_status(), "SQLite ORM initialized")
         self.make_card(card_row, "Plugins", str(self.app_state.plugins_loaded), "Plugin folders discovered")
-        self.make_card(card_row, "Uptime", self.app_state.uptime_label(), "Current runtime session")
         self.make_card(card_row, "Status", self.app_state.status_message, "System message")
 
         workspace = ctk.CTkFrame(self, fg_color=COLORS["card"], corner_radius=16)
@@ -33,23 +37,21 @@ class DashboardPage(PageBase):
 
         ctk.CTkLabel(
             workspace,
-            text="Version 0.3 Release Notes",
+            text="Version 0.4.2 Release Notes",
             font=("Segoe UI", 22, "bold"),
             text_color=COLORS["text"],
         ).pack(anchor="w", padx=24, pady=(24, 8))
 
         notes = (
-            "SonierOS Professional Edition v0.3 is now structured as a commercial desktop shell.\n\n"
+            "SonierOS v0.4.2 introduces the first usable business module: Entity Manager.\n\n"
             "Active foundation:\n"
-            "• Sidebar navigation\n"
-            "• Toolbar with search and theme selector\n"
-            "• Status bar\n"
-            "• Settings manager\n"
-            "• SQLite initialization\n"
-            "• Logging system\n"
-            "• Plugin discovery framework\n"
-            "• Professional page architecture\n\n"
-            "Next release: v0.4 — Entities, accounts, ledgers, and real accounting database models."
+            "• SQLAlchemy ORM database models\n"
+            "• Repository layer\n"
+            "• Service layer\n"
+            "• Entity Manager page\n"
+            "• Add, edit, delete, search, and filter entities\n"
+            "• Live dashboard entity count\n\n"
+            "Next release: v0.4.3 — Chart of Accounts."
         )
 
         textbox = ctk.CTkTextbox(
