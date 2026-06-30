@@ -21,6 +21,7 @@ class SonierShell(ctk.CTk):
         self.database = database
         self.plugins = plugins
         self.logger = logger
+        self.current_page = None
 
         self.minsize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
 
@@ -56,7 +57,6 @@ class SonierShell(ctk.CTk):
             "About": AboutPage,
         }
 
-        self.current_page = None
         self.navigate(self.settings.get("last_page", "Dashboard"))
 
     def clear_content(self):
@@ -64,12 +64,15 @@ class SonierShell(ctk.CTk):
             widget.destroy()
 
     def navigate(self, page_name):
+        if page_name not in self.pages:
+            page_name = "Dashboard"
+
         self.clear_content()
 
         self.app_state.current_page = page_name
         self.settings.set("last_page", page_name)
 
-        page_class = self.pages.get(page_name, PlaceholderPage)
+        page_class = self.pages[page_name]
 
         if page_class == PlaceholderPage:
             self.current_page = page_class(
@@ -90,12 +93,18 @@ class SonierShell(ctk.CTk):
         self.current_page.pack(fill="both", expand=True)
         self.toolbar.set_title(page_name)
         self.statusbar.set_status(f"Opened {page_name}")
+
+        if hasattr(self.sidebar, "set_active"):
+            self.sidebar.set_active(page_name)
+
         self.logger.info("Navigated to %s", page_name)
 
     def handle_search(self, query):
         query = query.strip()
 
         if not query:
+            if self.current_page and hasattr(self.current_page, "apply_search"):
+                self.current_page.apply_search("")
             self.statusbar.set_status("Search cleared")
             return
 
@@ -108,7 +117,7 @@ class SonierShell(ctk.CTk):
     def change_theme(self, theme):
         apply_theme(theme)
         self.settings.set("theme", theme)
-        self.statusbar.set_status(f"Theme changed to {theme}")
 
-        current = self.app_state.current_page
-        self.navigate(current)
+        current_page_name = self.app_state.current_page or "Dashboard"
+        self.statusbar.set_status(f"Theme changed to {theme}")
+        self.navigate(current_page_name)

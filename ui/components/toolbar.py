@@ -21,7 +21,7 @@ class Toolbar(ctk.CTkFrame):
 
         self.search_entry = ctk.CTkEntry(
             self,
-            placeholder_text="Search SonierOS...",
+            placeholder_text="Search current page...",
             height=36,
             width=360,
         )
@@ -41,3 +41,6 @@ class Toolbar(ctk.CTkFrame):
 
     def set_title(self, title):
         self.title_label.configure(text=title)
+
+    def clear_search(self):
+        self.search_entry.delete(0, "end")

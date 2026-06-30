@@ -14,7 +14,7 @@ class EntitiesPage(PageBase):
         super().__init__(
             master,
             title="Entities",
-            subtitle="Create and manage the people, trusts, estates, companies, ministries, and organizations inside SonierOS.",
+            subtitle="Create and manage people, trusts, estates, companies, ministries, and organizations.",
         )
 
         self.app_state = app_state
@@ -73,24 +73,7 @@ class EntitiesPage(PageBase):
         table_frame = ctk.CTkFrame(self, fg_color=COLORS["card"], corner_radius=14)
         table_frame.pack(fill="both", expand=True, padx=28, pady=(0, 20))
 
-        style = ttk.Style()
-        style.theme_use("default")
-        style.configure(
-            "Entity.Treeview",
-            background="#ffffff",
-            foreground="#111827",
-            rowheight=34,
-            fieldbackground="#ffffff",
-            borderwidth=0,
-            font=("Segoe UI", 10),
-        )
-        style.configure(
-            "Entity.Treeview.Heading",
-            font=("Segoe UI", 10, "bold"),
-            background="#f3f4f6",
-            foreground="#111827",
-        )
-        style.map("Entity.Treeview", background=[("selected", "#2563eb")])
+        self.configure_table_style()
 
         columns = ("name", "type", "tax_id", "status", "created")
         self.tree = ttk.Treeview(
@@ -106,8 +89,8 @@ class EntitiesPage(PageBase):
         self.tree.heading("status", text="Status")
         self.tree.heading("created", text="Created")
 
-        self.tree.column("name", width=320, anchor="w")
-        self.tree.column("type", width=150, anchor="w")
+        self.tree.column("name", width=340, anchor="w")
+        self.tree.column("type", width=160, anchor="w")
         self.tree.column("tax_id", width=160, anchor="w")
         self.tree.column("status", width=110, anchor="w")
         self.tree.column("created", width=150, anchor="w")
@@ -134,6 +117,13 @@ class EntitiesPage(PageBase):
 
         ctk.CTkButton(
             footer,
+            text="Refresh",
+            command=self.refresh_entities,
+            width=90,
+        ).pack(side="right", padx=(8, 0))
+
+        ctk.CTkButton(
+            footer,
             text="Edit",
             command=self.open_edit_entity_dialog,
             width=90,
@@ -147,6 +137,33 @@ class EntitiesPage(PageBase):
             fg_color="#dc2626",
             hover_color="#991b1b",
         ).pack(side="right", padx=(8, 0))
+
+    def configure_table_style(self):
+        style = ttk.Style()
+        style.theme_use("default")
+
+        style.configure(
+            "Entity.Treeview",
+            background="#ffffff",
+            foreground="#111827",
+            rowheight=34,
+            fieldbackground="#ffffff",
+            borderwidth=0,
+            font=("Segoe UI", 10),
+        )
+
+        style.configure(
+            "Entity.Treeview.Heading",
+            font=("Segoe UI", 10, "bold"),
+            background="#f3f4f6",
+            foreground="#111827",
+        )
+
+        style.map(
+            "Entity.Treeview",
+            background=[("selected", "#2563eb")],
+            foreground=[("selected", "#ffffff")],
+        )
 
     def refresh_entities(self):
         for item in self.tree.get_children():
@@ -199,8 +216,7 @@ class EntitiesPage(PageBase):
             messagebox.showinfo("No entity selected", "Select an entity first.")
             return
 
-        entities = self.entity_service.list_entities()
-        entity = next((item for item in entities if item.id == self.selected_entity_id), None)
+        entity = self.entity_service.get_entity(self.selected_entity_id)
 
         if not entity:
             messagebox.showerror("Entity not found", "The selected entity could not be found.")

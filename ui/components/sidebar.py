@@ -7,6 +7,8 @@ class Sidebar(ctk.CTkFrame):
         super().__init__(master, width=240, corner_radius=0, fg_color=COLORS["sidebar"])
 
         self.on_navigation = on_navigation
+        self.buttons = {}
+
         self.grid_propagate(False)
         self.build()
 
@@ -39,7 +41,7 @@ class Sidebar(ctk.CTkFrame):
         ]
 
         for page in pages:
-            ctk.CTkButton(
+            button = ctk.CTkButton(
                 self,
                 text=page,
                 command=lambda p=page: self.on_navigation(p),
@@ -50,11 +52,20 @@ class Sidebar(ctk.CTkFrame):
                 text_color="#dce7ef",
                 anchor="w",
                 font=("Segoe UI", 14),
-            ).pack(fill="x", padx=14, pady=4)
+            )
+            button.pack(fill="x", padx=14, pady=4)
+            self.buttons[page] = button
 
         ctk.CTkLabel(
             self,
-            text="v0.4.2",
+            text="v0.4.3",
             font=("Segoe UI", 11),
             text_color="#6b7280",
         ).pack(side="bottom", anchor="w", padx=22, pady=18)
+
+    def set_active(self, page_name):
+        for page, button in self.buttons.items():
+            if page == page_name:
+                button.configure(fg_color=COLORS["accent"], text_color="white")
+            else:
+                button.configure(fg_color="transparent", text_color="#dce7ef")

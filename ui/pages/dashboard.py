@@ -1,4 +1,5 @@
 import customtkinter as ctk
+
 from services.entity_service import EntityService
 from ui.pages.base import PageBase
 from ui.theme import COLORS
@@ -9,7 +10,7 @@ class DashboardPage(PageBase):
         super().__init__(
             master,
             title="Dashboard",
-            subtitle="SonierOS Professional Edition v0.4.2 business foundation is active.",
+            subtitle="SonierOS Professional Edition v0.4.3 is active.",
         )
 
         self.app_state = app_state
@@ -17,6 +18,7 @@ class DashboardPage(PageBase):
         self.database = database
         self.plugins = plugins
         self.entity_service = EntityService(database)
+
         self.build()
 
     def build(self):
@@ -30,28 +32,29 @@ class DashboardPage(PageBase):
         self.make_card(card_row, "Entities", str(entity_count), "Business records")
         self.make_card(card_row, "Database", self.app_state.database_status(), "SQLite ORM initialized")
         self.make_card(card_row, "Plugins", str(self.app_state.plugins_loaded), "Plugin folders discovered")
-        self.make_card(card_row, "Status", self.app_state.status_message, "System message")
+        self.make_card(card_row, "Status", self.app_state.status_message, "System ready")
 
         workspace = ctk.CTkFrame(self, fg_color=COLORS["card"], corner_radius=16)
         workspace.pack(fill="both", expand=True, padx=28, pady=24)
 
         ctk.CTkLabel(
             workspace,
-            text="Version 0.4.2 Release Notes",
+            text="SonierOS v0.4.3",
             font=("Segoe UI", 22, "bold"),
             text_color=COLORS["text"],
         ).pack(anchor="w", padx=24, pady=(24, 8))
 
         notes = (
-            "SonierOS v0.4.2 introduces the first usable business module: Entity Manager.\n\n"
-            "Active foundation:\n"
-            "• SQLAlchemy ORM database models\n"
-            "• Repository layer\n"
-            "• Service layer\n"
-            "• Entity Manager page\n"
-            "• Add, edit, delete, search, and filter entities\n"
+            "Entity Manager is now connected to the main application shell.\n\n"
+            "Available now:\n"
+            "• Entity navigation\n"
+            "• Entity database storage\n"
+            "• Add entity\n"
+            "• Edit entity\n"
+            "• Delete entity\n"
+            "• Search and filter\n"
             "• Live dashboard entity count\n\n"
-            "Next release: v0.4.3 — Chart of Accounts."
+            "Next build: Chart of Accounts."
         )
 
         textbox = ctk.CTkTextbox(

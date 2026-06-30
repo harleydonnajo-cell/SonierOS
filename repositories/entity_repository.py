@@ -20,6 +20,7 @@ class EntityRepository:
                     Entity.name.ilike(pattern),
                     Entity.entity_type.ilike(pattern),
                     Entity.tax_id.ilike(pattern),
+                    Entity.status.ilike(pattern),
                 )
             )
 
@@ -32,7 +33,13 @@ class EntityRepository:
         return self.session.query(Entity).filter(Entity.id == entity_id).first()
 
     def create(self, name, entity_type, tax_id="", status="Active", notes=""):
-        entity = Entity(name=name, entity_type=entity_type, tax_id=tax_id, status=status, notes=notes)
+        entity = Entity(
+            name=name,
+            entity_type=entity_type,
+            tax_id=tax_id,
+            status=status,
+            notes=notes,
+        )
         self.session.add(entity)
         self.session.commit()
         self.session.refresh(entity)
@@ -40,21 +47,26 @@ class EntityRepository:
 
     def update(self, entity_id, name, entity_type, tax_id="", status="Active", notes=""):
         entity = self.get_by_id(entity_id)
+
         if not entity:
             return None
+
         entity.name = name
         entity.entity_type = entity_type
         entity.tax_id = tax_id
         entity.status = status
         entity.notes = notes
+
         self.session.commit()
         self.session.refresh(entity)
         return entity
 
     def delete(self, entity_id):
         entity = self.get_by_id(entity_id)
+
         if not entity:
             return False
+
         self.session.delete(entity)
         self.session.commit()
         return True

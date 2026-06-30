@@ -17,4 +17,4 @@ class StatusBar(ctk.CTkFrame):
         self.status_label.grid(row=0, column=0, padx=14, pady=8, sticky="w")
 
     def set_status(self, message):
-        self.status_label.configure(text=message)
+        self.status_label.configure(text=str(message))
