@@ -8,6 +8,10 @@ from ui.components.statusbar import StatusBar
 from ui.pages.dashboard import DashboardPage
 from ui.pages.entities import EntitiesPage
 from ui.pages.accounts import AccountsPage
+from ui.pages.journal import JournalPage
+from ui.pages.ledger import LedgerPage
+from ui.pages.trial_balance import TrialBalancePage
+from ui.pages.financial_reports import FinancialReportsPage
 from ui.pages.placeholder import PlaceholderPage
 from ui.pages.settings import SettingsPage
 from ui.pages.about import AboutPage
@@ -32,11 +36,7 @@ class SonierShell(ctk.CTk):
         self.sidebar = Sidebar(self, on_navigation=self.navigate)
         self.sidebar.grid(row=0, column=0, rowspan=3, sticky="nsew")
 
-        self.toolbar = Toolbar(
-            self,
-            on_search=self.handle_search,
-            on_theme_change=self.change_theme,
-        )
+        self.toolbar = Toolbar(self, on_search=self.handle_search, on_theme_change=self.change_theme)
         self.toolbar.grid(row=0, column=1, sticky="ew", padx=12, pady=(12, 6))
 
         self.content = ctk.CTkFrame(self, fg_color=COLORS["content"], corner_radius=0)
@@ -49,6 +49,10 @@ class SonierShell(ctk.CTk):
             "Dashboard": DashboardPage,
             "Entities": EntitiesPage,
             "Accounts": AccountsPage,
+            "Journal": JournalPage,
+            "Ledger": LedgerPage,
+            "Trial Balance": TrialBalancePage,
+            "Financial Reports": FinancialReportsPage,
             "Accounting": PlaceholderPage,
             "Assets": PlaceholderPage,
             "Documents": PlaceholderPage,
@@ -70,27 +74,15 @@ class SonierShell(ctk.CTk):
             page_name = "Dashboard"
 
         self.clear_content()
-
         self.app_state.current_page = page_name
         self.settings.set("last_page", page_name)
 
         page_class = self.pages[page_name]
 
         if page_class == PlaceholderPage:
-            self.current_page = page_class(
-                self.content,
-                page_name=page_name,
-                app_state=self.app_state,
-                plugins=self.plugins,
-            )
+            self.current_page = page_class(self.content, page_name=page_name, app_state=self.app_state, plugins=self.plugins)
         else:
-            self.current_page = page_class(
-                self.content,
-                app_state=self.app_state,
-                settings=self.settings,
-                database=self.database,
-                plugins=self.plugins,
-            )
+            self.current_page = page_class(self.content, app_state=self.app_state, settings=self.settings, database=self.database, plugins=self.plugins)
 
         self.current_page.pack(fill="both", expand=True)
         self.toolbar.set_title(page_name)
@@ -119,7 +111,6 @@ class SonierShell(ctk.CTk):
     def change_theme(self, theme):
         apply_theme(theme)
         self.settings.set("theme", theme)
-
         current_page_name = self.app_state.current_page or "Dashboard"
         self.statusbar.set_status(f"Theme changed to {theme}")
         self.navigate(current_page_name)

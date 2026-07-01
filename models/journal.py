@@ -15,20 +15,20 @@ class JournalEntry(Base):
     entry_date = Column(Date, nullable=False, default=date.today)
     memo = Column(Text, nullable=True)
     reference = Column(String, nullable=True)
-    status = Column(String, nullable=False, default="Draft")
+    status = Column(String, nullable=False, default="Draft", index=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     entity = relationship("Entity", back_populates="journal_entries")
     lines = relationship("JournalLine", back_populates="journal_entry", cascade="all, delete-orphan")
 
     def total_debits(self):
-        return sum(line.debit or 0 for line in self.lines)
+        return sum(float(line.debit or 0) for line in self.lines)
 
     def total_credits(self):
-        return sum(line.credit or 0 for line in self.lines)
+        return sum(float(line.credit or 0) for line in self.lines)
 
     def is_balanced(self):
-        return self.total_debits() == self.total_credits()
+        return round(self.total_debits(), 2) == round(self.total_credits(), 2)
 
 
 class JournalLine(Base):
