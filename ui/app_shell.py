@@ -7,6 +7,7 @@ from ui.components.toolbar import Toolbar
 from ui.components.statusbar import StatusBar
 from ui.pages.dashboard import DashboardPage
 from ui.pages.entities import EntitiesPage
+from ui.pages.accounts import AccountsPage
 from ui.pages.placeholder import PlaceholderPage
 from ui.pages.settings import SettingsPage
 from ui.pages.about import AboutPage
@@ -47,6 +48,7 @@ class SonierShell(ctk.CTk):
         self.pages = {
             "Dashboard": DashboardPage,
             "Entities": EntitiesPage,
+            "Accounts": AccountsPage,
             "Accounting": PlaceholderPage,
             "Assets": PlaceholderPage,
             "Documents": PlaceholderPage,

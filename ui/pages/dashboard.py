@@ -1,5 +1,6 @@
 import customtkinter as ctk
 
+from services.account_service import AccountService
 from services.entity_service import EntityService
 from ui.pages.base import PageBase
 from ui.theme import COLORS
@@ -10,14 +11,16 @@ class DashboardPage(PageBase):
         super().__init__(
             master,
             title="Dashboard",
-            subtitle="SonierOS Professional Edition v0.4.3 is active.",
+            subtitle="SonierOS Professional Edition v0.5.0 is active.",
         )
 
         self.app_state = app_state
         self.settings = settings
         self.database = database
         self.plugins = plugins
+
         self.entity_service = EntityService(database)
+        self.account_service = AccountService(database)
 
         self.build()
 
@@ -28,33 +31,35 @@ class DashboardPage(PageBase):
         card_row.pack(fill="x", padx=18)
 
         entity_count = self.entity_service.count_entities()
+        account_count = self.account_service.count_accounts()
 
         self.make_card(card_row, "Entities", str(entity_count), "Business records")
+        self.make_card(card_row, "Accounts", str(account_count), "Chart of accounts")
         self.make_card(card_row, "Database", self.app_state.database_status(), "SQLite ORM initialized")
         self.make_card(card_row, "Plugins", str(self.app_state.plugins_loaded), "Plugin folders discovered")
-        self.make_card(card_row, "Status", self.app_state.status_message, "System ready")
 
         workspace = ctk.CTkFrame(self, fg_color=COLORS["card"], corner_radius=16)
         workspace.pack(fill="both", expand=True, padx=28, pady=24)
 
         ctk.CTkLabel(
             workspace,
-            text="SonierOS v0.4.3",
+            text="SonierOS v0.5.0",
             font=("Segoe UI", 22, "bold"),
             text_color=COLORS["text"],
         ).pack(anchor="w", padx=24, pady=(24, 8))
 
         notes = (
-            "Entity Manager is now connected to the main application shell.\n\n"
+            "Chart of Accounts is now connected to the main application shell.\n\n"
             "Available now:\n"
-            "• Entity navigation\n"
-            "• Entity database storage\n"
-            "• Add entity\n"
-            "• Edit entity\n"
-            "• Delete entity\n"
-            "• Search and filter\n"
-            "• Live dashboard entity count\n\n"
-            "Next build: Chart of Accounts."
+            "• Entity Manager\n"
+            "• Chart of Accounts\n"
+            "• Add account\n"
+            "• Edit account\n"
+            "• Delete account\n"
+            "• Search and filter accounts\n"
+            "• Account/entity relationships\n"
+            "• Live dashboard account count\n\n"
+            "Next build: Journal Entries."
         )
 
         textbox = ctk.CTkTextbox(
